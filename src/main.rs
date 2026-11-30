@@ -141,12 +141,24 @@ impl ManifestDelivery {
     async fn prepare(&self, tmp_dir: &Path, info: &FetchInfo) -> Result<PathBuf, RepoError> {
         match self {
             Self::Repo(r) => {
-                let refs: &[&str] = &[];
-                let mut fo = fetch_options();
-                fo.prune(FetchPrune::On);
-                r.find_remote("origin")?.fetch(refs, Some(&mut fo), None)?;
-                repo_checkout(&r, &info.reference, &tmp_dir)?;
-                Ok(tmp_dir.to_path_buf())
+                let repo_path = r.path().to_path_buf();
+                let tmp_dir = tmp_dir.to_path_buf();
+                let reference = info.reference.clone();
+
+                web::block(move || -> Result<PathBuf, RepoError> {
+                    // the repo isn't Send so it needs to be opened here
+                    let repo = Repository::open(repo_path)?;
+                    let refs: &[&str] = &[];
+                    let mut fo = fetch_options();
+                    fo.prune(FetchPrune::On);
+
+                    repo.find_remote("origin")?
+                        .fetch(refs, Some(&mut fo), None)?;
+                    repo_checkout(&repo, &reference, &tmp_dir)?;
+                    Ok(tmp_dir)
+                })
+                .await
+                .map_err(|e| RepoError::IO(Box::new(e)))?
             }
             Self::Path(p) => Ok(p.clone()),
             Self::Derivation(output) => {
