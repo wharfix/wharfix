@@ -32,7 +32,7 @@ pub enum RepoError {
     BlobNotFound,
     ImageReferenceMalformed,
     IndexAttributeNotFound,
-    IO(Box<dyn std::fmt::Debug>),
+    IO(Box<dyn std::fmt::Debug + Send>),
 }
 
 #[derive(Debug, Serialize)]
