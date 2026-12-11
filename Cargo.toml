@@ -9,7 +9,11 @@ rust-version = "1.81.0"
 
 [dependencies]
 actix-rt = "2"
-actix-web = "4"
+actix-web = { version = "4", default-features = false, features = [
+  "compress-brotli",
+  "compress-gzip",
+  "compress-zstd",
+] }
 async-process = "1"
 async-stream = "0.3"
 clap = { version = "4", features = ["cargo"] }
