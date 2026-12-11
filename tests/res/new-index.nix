@@ -17,7 +17,7 @@
     {
       name = "kubernetes";
       contents = [
-        (pkgs.runCommandNoCC "kubernetes-src-dir" { nativeBuildInputs = [ pkgs.gzip ]; } ''
+        (pkgs.runCommand "kubernetes-src-dir" { nativeBuildInputs = [ pkgs.gzip ]; } ''
           mkdir -p $out/etc
           # uncompress, to get a larger layer
           gunzip -c ${pinnedSrc} > $out/etc/src.tar

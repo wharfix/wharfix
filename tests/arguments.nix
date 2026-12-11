@@ -2,7 +2,7 @@
   git,
   nix,
   testers,
-  runCommandNoCC,
+  runCommand,
   wharfix,
   indexFileName ? "not-default.nix",
 }:
@@ -12,7 +12,7 @@ let
   image = "nyancat";
   blob-cache-dir = "/root";
   target = "/tmp/new-target";
-  repo = runCommandNoCC "repo" { nativeBuildInputs = [ git ]; } ''
+  repo = runCommand "repo" { nativeBuildInputs = [ git ]; } ''
     mkdir -p $out
     pushd $out
     git init
