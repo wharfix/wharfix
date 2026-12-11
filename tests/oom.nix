@@ -3,11 +3,11 @@
   git,
   nix,
   testers,
-  runCommandNoCC,
+  runCommand,
   wharfix,
 }:
 let
-  repo = runCommandNoCC "repo" { nativeBuildInputs = [ git ]; } ''
+  repo = runCommand "repo" { nativeBuildInputs = [ git ]; } ''
     mkdir -p $out
     pushd $out
     git init
